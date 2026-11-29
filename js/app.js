@@ -31,7 +31,7 @@ function switchTab(tabName) {
 function renderAllViews() {
   const adminBody = document.getElementById("admin-appointments-table");
   if (adminBody) {
-    document.getElementById("kpi-appointments").innerText = appointments.length;
+    document.getElementById("kpi-appointments").innerText = appointments.length; const pEl = document.getElementById("kpi-patients"); if (pEl) pEl.innerText = (1478 + appointments.length).toLocaleString();
     adminBody.innerHTML = appointments.map(apt => `
       <tr class="hover:bg-slate-50">
         <td class="px-5 py-3.5 font-medium">${apt.patient}</td>
