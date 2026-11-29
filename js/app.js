@@ -31,40 +31,58 @@ function switchTab(tabName) {
 function renderAllViews() {
   const adminBody = document.getElementById("admin-appointments-table");
   if (adminBody) {
-    document.getElementById("kpi-appointments").innerText = appointments.length; const pEl = document.getElementById("kpi-patients"); if (pEl) pEl.innerText = (1478 + appointments.length).toLocaleString();
-    adminBody.innerHTML = appointments.map(apt => `
-      <tr class="hover:bg-slate-50">
-        <td class="px-5 py-3.5 font-medium">${apt.patient}</td>
-        <td class="px-5 py-3.5 text-slate-600">${apt.doctor}</td>
-        <td class="px-5 py-3.5 text-slate-500">${apt.time}</td>
-        <td class="px-5 py-3.5">
-          <button onclick="cycleStatus(${apt.id})" class="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">${apt.status}</button>
-        </td>
-      </tr>
-    `).join("");
+    document.getElementById("kpi-appointments").innerText = appointments.length;
+    const pEl = document.getElementById("kpi-patients");
+    if (pEl) pEl.innerText = appointments.length;
+
+    const totalRev = appointments.reduce((sum, apt) => {
+      const docObj = doctors.find(d => d.name === apt.doctor);
+      return sum + (docObj ? docObj.feeNum : 0);
+    }, 0);
+    const revEl = document.getElementById("kpi-revenue");
+    if (revEl) revEl.innerText = `Rs. ${totalRev.toLocaleString()}`;
+
+    if (appointments.length === 0) {
+      adminBody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-xs text-slate-400">No appointments booked yet. Click "+ New Booking" to add the first patient.</td></tr>`;
+    } else {
+      adminBody.innerHTML = appointments.map(apt => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3.5 font-medium">${apt.patient}</td>
+          <td class="px-5 py-3.5 text-slate-600">${apt.doctor}</td>
+          <td class="px-5 py-3.5 text-slate-500">${apt.time}</td>
+          <td class="px-5 py-3.5">
+            <button onclick="cycleStatus(${apt.id})" class="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">${apt.status}</button>
+          </td>
+        </tr>
+      `).join("");
+    }
   }
 
   const docList = document.getElementById("doctor-patient-list");
   if (docList) {
     const myPatients = appointments.filter(a => a.doctor === "Dr. Kamran Siddiqui");
-    docList.innerHTML = myPatients.map(p => `
-      <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p class="font-semibold text-slate-900">${p.patient} <span class="text-xs text-slate-400">• ${p.time}</span></p>
-          <p class="text-xs text-slate-500 mt-0.5">Prescription / Notes: <span class="text-teal-700 font-medium">${p.rx}</span></p>
+    if (myPatients.length === 0) {
+      docList.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No patients assigned in your queue yet.</p>`;
+    } else {
+      docList.innerHTML = myPatients.map(p => `
+        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-slate-900">${p.patient} <span class="text-xs text-slate-400">• ${p.time}</span></p>
+            <p class="text-xs text-slate-500 mt-0.5">Prescription / Notes: <span class="text-teal-700 font-medium">${p.rx}</span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addPrescription(${p.id})" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 font-medium">Update Rx</button>
+            <button onclick="cycleStatus(${p.id})" class="text-xs px-3 py-1.5 rounded-lg bg-teal-600 text-white font-medium">${p.status}</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="addPrescription(${p.id})" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 font-medium">Update Rx</button>
-          <button onclick="cycleStatus(${p.id})" class="text-xs px-3 py-1.5 rounded-lg bg-teal-600 text-white font-medium">${p.status}</button>
-        </div>
-      </div>
-    `).join("");
+      `).join("");
+    }
   }
 
   const rxBox = document.getElementById("patient-rx-box");
-  const usmanApt = appointments.find(a => a.patient === "Usman Ali");
-  if (rxBox && usmanApt) {
-    rxBox.innerText = usmanApt.rx;
+  const usmanApt = appointments.find(a => a.patient.toLowerCase() === "usman ali");
+  if (rxBox) {
+    rxBox.innerText = usmanApt ? usmanApt.rx : "No active prescriptions yet.";
   }
 }
 
